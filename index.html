@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JustIA - Explicabilidad y Trazabilidad</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f9;
+        color: #333;
+        margin: 0;
+        padding: 20px;
+      }
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      h1,
+      h2 {
+        color: #1a365d;
+        padding-bottom: 8px;
+      }
+      label {
+        font-weight: bold;
+        display: block;
+        margin-bottom: 5px;
+      }
+      select {
+        width: 100%;
+        padding: 10px;
+        font-size: 16px;
+        border: 1px solid #cbd5e0;
+        border-radius: 4px;
+      }
+      .panel-dashboard {
+        margin-top: 25px;
+        padding: 15px;
+        background-color: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>JustIA: Explicabilidad y Trazabilidad</h1>
+
+      <div class="form-group">
+        <label for="consulta-select"
+          >Selecciona una consulta jurídica simulada:</label
+        >
+        <select id="consulta-select" onchange="procesarConsulta()">
+          <option value="laboral">
+            "Mi jefe me grita e intimida constantemente en la oficina delante de
+            todos, quiero renunciar."
+          </option>
+          <option value="pensiones">
+            "Tengo sesenta y dos años y he completado mil trescientas semanas
+            cotizadas, ¿puedo pensionarme?"
+          </option>
+          <option value="arrendamiento">
+            "El dueño del apartamento me cortó los servicios públicos porque me
+            retrasé un mes con el arriendo."
+          </option>
+        </select>
+      </div>
+
+      <div id="dashboard" class="panel-dashboard">
+        <h2>Trazabilidad</h2>
+
+        <strong>Modelo de lenguaje activo:</strong>
+        <span id="mdl-activo">-</span>
+        <br />
+        <br />
+        <strong>Nivel de certeza matemática:</strong>
+        <span id="mdl-certeza" style="font-weight: bold; color: #2f855a"
+          >-</span
+        >
+        <br />
+        <br />
+        <strong>Tokens clave:</strong>
+        <span id="mdl-tokens">-</span>
+        <br />
+        <br />
+        <strong>Contexto de la fuente jurídica:</strong>
+        <br />
+        <span id="mdl-fuente" style="font-weight: bold; color: #1a365d">-</span>
+        <span id="mdl-fuente-texto">-</span>
+        <br />
+        <br />
+        <strong>Justificación del sistema:</strong>
+        <span id="mdl-justificacion" style="text-align: justify">-</span>
+      </div>
+    </div>
+
+    <script>
+      const baseConsultas = {
+        laboral: {
+          modelo: "BETO + PyTorch Reader",
+          certeza: "92.45%",
+          tokens: ["jefe", "intimida", "oficina", "renunciar", "acoso laboral"],
+          fuente:
+            "Ley 1010 de 2006 — Artículo de Definición y Garantías contra el Acoso",
+          textoFuente:
+            "La Ley 1010 de 2006 define el acoso laboral como toda conducta persistente y demostrable ejercida sobre un empleado encaminada a infundir miedo, intimidación, terror y angustia. Las víctimas tienen derecho a solicitar la intervención del comité.",
+          justificacion:
+            "El clasificador identificó con alta certeza una situación de acoso laboral debido a la coincidencia semántica de los tokens de intimidación laboral en el entorno de la oficina. Se sugiere enrutar al Comité de Convivencia e invocar los mecanismos de protección contra represalias contemplados en la Ley 1010.",
+        },
+        pensiones: {
+          modelo: "BETO + PyTorch Reader",
+          certeza: "98.12%",
+          tokens: [
+            "sesenta y dos años",
+            "mil trescientas semanas",
+            "cotizadas",
+            "pensionarme",
+          ],
+          fuente: "Ley 100 de 1993 — Régimen de Prima Media (Colpensiones)",
+          textoFuente:
+            "Para obtener la pensión de vejez, el afiliado debe cumplir dos requisitos: haber alcanzado la edad de 57 años si es mujer o 62 años si es hombre, y haber cotizado un mínimo de 1300 semanas.",
+          justificacion:
+            "El modelo de extracción localiza con precisión numérica los dos requisitos concurrentes exigidos por la Ley 100 de 1993 para el género masculino (62 años de edad y el piso de 1300 semanas de cotización), arrojando un estado de cumplimiento positivo para iniciar la solicitud de pensión.",
+        },
+        arrendamiento: {
+          modelo: "BETO + PyTorch Reader",
+          certeza: "89.30%",
+          tokens: [
+            "dueño",
+            "cortó",
+            "servicios públicos",
+            "retrasé",
+            "arriendo",
+          ],
+          fuente:
+            "Ley 820 de 2003 — Régimen de Arrendamiento de Vivienda Urbana",
+          textoFuente:
+            "El arrendatario tiene derecho a terminar el contrato unilateralmente sin pagar indemnización si el arrendador suspende de forma deliberada el goce de los servicios públicos vinculados al inmueble.",
+          justificacion:
+            "El procesamiento del lenguaje natural detectó un conflicto contractual de arrendamiento urbano. El sistema resalta que la suspensión arbitraria de servicios esenciales por vías de hecho rompe las obligaciones del arrendador, otorgando derechos de rescisión sin penalidad al inquilino según la Ley 820.",
+        },
+      };
+
+      function procesarConsulta() {
+        const seleccion = document.getElementById("consulta-select").value;
+        const datos = baseConsultas[seleccion];
+
+        document.getElementById("mdl-activo").innerText = datos.modelo;
+        document.getElementById("mdl-certeza").innerText = datos.certeza;
+        document.getElementById("mdl-fuente").innerText = datos.fuente;
+        document.getElementById("mdl-fuente-texto").innerText =
+          datos.textoFuente;
+        document.getElementById("mdl-justificacion").innerText =
+          datos.justificacion;
+        document.getElementById("mdl-tokens").innerText = datos.tokens;
+      }
+
+      window.onload = procesarConsulta;
+    </script>
+  </body>
+</html>
